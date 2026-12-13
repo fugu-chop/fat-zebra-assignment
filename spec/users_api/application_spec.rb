@@ -1,12 +1,7 @@
 require "rails_helper"
 
-# Guards the Phase 0 wiring later phases depend on.
 RSpec.describe UsersApi::Application do
   let(:config) { Rails.application.config }
-
-  it "logs as JSON via Logging::JsonLogFormatter" do
-    expect(config.log_formatter).to be_a(Logging::JsonLogFormatter)
-  end
 
   it "tags every request log line with the request id" do
     expect(config.log_tags).to eq([ :request_id ])

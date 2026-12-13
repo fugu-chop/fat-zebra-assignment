@@ -17,6 +17,12 @@ docker compose run --rm -e RAILS_ENV=test app bundle exec rspec
 docker compose run --rm app bin/rubocop
 ```
 
+Domain unit specs (`spec/domain`, `spec/fakes`) use `spec/domain_helper.rb`, which skips Rails and the database. With Ruby 3.4 installed locally, they run without Docker:
+
+```sh
+bundle exec rspec spec/domain spec/fakes
+```
+
 ## Layout
 
 | Path | Purpose |

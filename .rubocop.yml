@@ -16,3 +16,8 @@ AllCops:
     - "bin/**/*"
     - "db/schema.rb"
     - "vendor/**/*"
+
+# One behaviour often needs its result *and* its side effect asserted
+# (e.g. failure returned + nothing persisted). Splitting those hides intent.
+RSpec/MultipleExpectations:
+  Max: 5
