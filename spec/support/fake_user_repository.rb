@@ -23,7 +23,7 @@ class FakeUserRepository
   end
 
   def list(limit:, offset:)
-    @rows.values.sort_by { |u| [ u.last_name, u.first_name, u.id ] }.drop(offset).first(limit)
+    @rows.values.sort_by { |u| [ u.last_name.downcase, u.first_name.downcase, u.id ] }.drop(offset).first(limit)
   end
 
   def count = @rows.size

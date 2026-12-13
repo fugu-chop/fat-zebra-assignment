@@ -28,6 +28,7 @@ bundle exec rspec spec/domain spec/fakes
 | Path | Purpose |
 |---|---|
 | `app/domain/` | Domain layer (bounded contexts: `People`, `Access`), plain Ruby |
+| `app/repositories/` | ActiveRecord-backed repositories (infrastructure adapters for the domain) |
 | `lib/logging/json_log_formatter.rb` | JSON log lines with `time`, `level`, `request_id` |
 | `Dockerfile.dev` + `docker-compose.yml` | Dev/test environment (Postgres 17) |
 | `Dockerfile` | Production image (Rails default) |

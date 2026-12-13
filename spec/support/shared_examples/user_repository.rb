@@ -54,6 +54,13 @@ RSpec.shared_examples "a user repository" do
       expect(names).to eq([ "Grace Hopper", "Ada Lovelace", "Augusta Lovelace", "Alan Turing" ])
     end
 
+    it "ignores case when ordering, so names like 'de Gaulle' sort naturally" do
+      repository.create(first_name: "Charles", last_name: "de Gaulle", date_of_birth: Date.new(1890, 11, 22))
+
+      expect(repository.list(limit: 10, offset: 0).map(&:last_name))
+        .to eq(%w[de\ Gaulle Hopper Lovelace Lovelace Turing])
+    end
+
     it "applies limit and offset" do
       expect(repository.list(limit: 2, offset: 1).map(&:first_name)).to eq(%w[Ada Augusta])
     end
