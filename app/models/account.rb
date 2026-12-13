@@ -1,4 +1,4 @@
-# Model for Identity & Access contexts (logins). 
+# Model for Identity & Access contexts (logins).
 # Deliberately separate from :: User which has no credentials.
 class Account < ApplicationRecord
   has_secure_password

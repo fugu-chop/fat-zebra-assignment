@@ -1,7 +1,7 @@
 # CSRF defence for a cookie-authenticated JSON API (Rails API mode has no
 # `*_authenticity_token`). Use SameSite=Strict cookie, along with:
 #
-# 1. Bodies must be JSON. Cross-origin JSON triggers CORS 
+# 1. Bodies must be JSON. Cross-origin JSON triggers CORS
 #    preflight (not allowed by app).
 # 2. If the browser sends Origin, it must be the app's.
 module CsrfGuard
