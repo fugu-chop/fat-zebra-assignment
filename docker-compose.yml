@@ -1,3 +1,22 @@
+# Shared by the app and e2e services.
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  image: users-api-dev
+  pull_policy: build # local-only image; never try a registry pull
+  volumes:
+    # Mount source for live reload; gems stay in the image (/usr/local/bundle).
+    - .:/rails
+  depends_on:
+    db:
+      condition: service_healthy
+
+x-db-env: &db-env
+  DB_HOST: db
+  DB_USERNAME: postgres
+  DB_PASSWORD: postgres
+
 services:
   db:
     image: postgres:17
@@ -13,27 +32,34 @@ services:
       retries: 15
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
+    <<: *app
     environment:
+      <<: *db-env
       RAILS_ENV: development
-      DB_HOST: db
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
     ports:
       - "3000:3000"
-    volumes:
-      # Mount source for live reload; gems stay in the image (/usr/local/bundle).
-      - .:/rails
-    depends_on:
-      db:
-        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:3000/up || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 20
+
+  # Server for Playwright (e2e/). Started by Playwright's webServer config,
+  # not by a plain `docker compose up` (profile).
+  e2e:
+    <<: *app
+    profiles: [e2e]
+    environment:
+      <<: *db-env
+      RAILS_ENV: development
+      DB_NAME: users_api_e2e
+      # In development, db:reset also drops the test DB unless told not to.
+      SKIP_TEST_DATABASE: "true"
+    ports:
+      - "3001:3000"
+    # Fresh, seeded database every run; own pidfile because tmp/ is shared with `app`.
+    command: >
+      bash -c "bin/rails db:reset && bin/rails server -b 0.0.0.0 -P tmp/pids/e2e.pid"
 
 volumes:
   pgdata:

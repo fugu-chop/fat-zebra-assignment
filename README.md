@@ -23,6 +23,17 @@ Domain unit specs (`spec/domain`, `spec/fakes`) use `spec/domain_helper.rb`, whi
 bundle exec rspec spec/domain spec/fakes
 ```
 
+## End-to-end tests (Playwright)
+
+Browser tests for the SPA live in `e2e/`. Playwright starts its own server (the `e2e` compose service, port 3001) against a separate `users_api_e2e` database that is reset and seeded on every run, so your dev data is untouched. They use your installed Google Chrome; set `PLAYWRIGHT_CHANNEL=chromium` (and run `npx playwright install chromium`) to use Playwright's bundled browser instead.
+
+```sh
+cd e2e
+npm install
+npm test             # headless run
+npm run report       # open the HTML report (traces/screenshots on failure)
+```
+
 ## Layout
 
 | Path | Purpose |

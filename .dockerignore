@@ -33,3 +33,6 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Node e2e suite runs on the host, not in the image
+/e2e

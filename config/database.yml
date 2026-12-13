@@ -27,7 +27,9 @@ default: &default
 
 development:
   <<: *default
-  database: users_api_development
+  # DB_NAME lets the e2e compose service run the dev server against its own,
+  # resettable database (users_api_e2e) without touching your dev data.
+  database: <%= ENV.fetch("DB_NAME", "users_api_development") %>
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.

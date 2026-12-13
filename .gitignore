@@ -11,3 +11,6 @@
 /coverage
 .rspec_status
 .DS_Store
+
+# Playwright e2e (has its own .gitignore too)
+/e2e/node_modules
