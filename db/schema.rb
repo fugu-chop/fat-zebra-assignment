@@ -10,9 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_214217) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_215259) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "accounts", force: :cascade do |t|
+    t.string "email_address", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "viewer", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_accounts_on_email_address", unique: true
+    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying, 'viewer'::character varying]::text[])", name: "accounts_role_check"
+  end
+
+  create_table "sessions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_sessions_on_account_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "first_name", limit: 100, null: false
@@ -22,4 +42,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_214217) do
     t.datetime "updated_at", null: false
     t.index "lower((last_name)::text), lower((first_name)::text), id", name: "index_users_on_lower_names"
   end
+
+  add_foreign_key "sessions", "accounts", on_delete: :cascade
 end
