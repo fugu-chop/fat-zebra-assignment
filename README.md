@@ -1,3 +1,69 @@
+# `fat-zebra-assignment`
+
+This is my attempt at the Fat Zebra take home assignment.
+
+As a workflow, I used Claude to plan out the code according to some overarching guidelines and reviewed each step before adding them as a commit. I reviewed tests before looking at the implementation.
+
+## Design Decisions
+
+### Structure
+
+Rails out of the box couples domain objects with persistence (i.e. the ActiveRecord pattern). I prefer to have code that is decoupled - i.e. I should be able to unit test my domain object behaviour without having to spin up an entire database to test it.
+
+Domain Driven Design (DDD) splits up the domain objects from the Repository - I've gone with a similar approach, where the `models` that are coupled with ActiveRecord are very lightweight, whilst the actual business logic live in `domain/` as plain old Ruby objects.
+
+When interfacing with the repository, `People::User` is always returned, instead of persistence-specific types (no leaking implementation details!).
+
+The operations associated with the REST interface have `#call` operations associated with them and take a repository as a dependency (e.g. the Index operation is `People::List.new(repository:).call`).
+
+I haven't gone full DDD - I think having mappers and such is overkill for this app. I've mainly used the code organisation and decoupling aspects of it.
+
+It's arguable that even moving domain objects into `domain/` rather than just coupling them to ActiveRecord is overkill, but that's my coding preference, and Claude generating code makes it much cheaper than if I were to write everything by hand.
+
+### Authn
+
+I've gone with session-based `httpOnly` cookies as the authentication mechanism, run as a `before_action` in `base_controller.rb`. 
+
+I've kept it pretty basic since using JWTs seem like massive overkill for this particular use-case (having to set up key pairs, a JWKS endpoint, key rotation, caching/caching invalidation of JWKS responses). I didn't intend to use `scopes` or very fine-grained access control for the authorisation aspect of this app, so not using JWTs is fine.
+
+In terms of modelling, authentication (`Account`) is separate from `User`. That's so the `User` model doesn't have to know about authentication concerns (sessions or passwords).
+
+I also did have to implement CSRF protection since I used the `rails --api` option to generate the app, which doesn't provide `authenticity_tokens` for requests. This is primarily relying on the `Origin` of the request (i.e. the app doesn't allow for cross-origin requests).
+
+I'm relying on Rails' out of the box `rate_limit` function as a further protection. 
+
+I didn't use `g authentication` provided by Rails as the namespace conflicted with `User`.
+
+### Authz
+
+I _assumed_ that there would be two roles, `admin` and `viewer` and that `admin` had write-permissions.
+
+Again, I've gone with a pretty simple role-based access control here - just `viewer` or `admin`. Using scopes within stateless tokens is an option, but way overkill for this kind of app. I'd rely on gems like Pundit or Cancancan rather than rolling my own.
+
+Authorisation is a `role` on the `Account` model and represented as a `UserPolicy` plain old Ruby object so that it's decoupled from persistence. It also makes sure that controller's don't have manually calculate role permissions.
+
+Authorisation is enforced as a `before_action` on the `Users` controller when accessing the API.
+
+### Rails Convention
+
+I've tried to make models as thin as possible. Domain logic is mostly contained in the `domain/` layer - `models/` code is mainly enforcing persistence relationships and interactions and formatting.
+
+Same deal with controllers. Interaction with business logic is only invoking `#call` on the domain objects for each endpoint.
+
+### Other Considerations
+
+- I've added a very basic SPA frontend to this app. There are Playwright tests, but I haven't checked it for accessibility, responsiveness, etc.
+
+- I added API versioning to the URL. Not required, generally useful I think.
+
+- Claude introduced offset pagination as part of listing users. Offset is less complex than Keyset and I don't anticipate there being a lot of users, so I've left it in there.
+
+- There's no session cleanup job, so it could bloat over time. Writing a cleanup job would fix this. I haven't done this.
+
+- I didn't look at handling database concurrency specifically and have just left it as last write wins. If I had to be more stringent, I'd go for optimistic concurrency control. I assume writes are not frequently contentious (not _that_ many admins) to warrant pessimistic locking.
+
+The following is Claude generated documentation on how to run the app, seed test data and run tests. Over to you, Claude.
+
 # Users API
 
 A versioned Rails 8.1 JSON API (Ruby 3.4, PostgreSQL 17) for listing, creating and updating users, with session login, role-based access and a small plain-JavaScript SPA. Runs in Docker.
@@ -73,7 +139,7 @@ curl -b jar -X DELETE localhost:3000/api/v1/session
 
 ## Security model
 
-- **Sessions:** login creates a `sessions` row. A signed, `httpOnly`, `SameSite=Strict` cookie holds its id. Sessions expire after 12 hours. Logout deletes the row, so a copied cookie stops working at once.
+- **Sessions:** login creates a `sessions` row. A signed, `httpOnly`, `SameSite=Strict` cookie holds its id. Sessions expire after 2 hours. Logout deletes the row, so a copied cookie stops working at once.
 - **Authorisation:** `Access::UserPolicy` is the single source of truth (admin: list/create/update; viewer: list) and fails closed. Permissions are checked before any lookup, so a viewer can't probe which ids exist.
 - **CSRF** (cookie-authenticated API without Rails' authenticity tokens):
   - the `SameSite=Strict` cookie
@@ -147,8 +213,6 @@ docker compose run --rm app bin/rubocop
 docker compose run --rm app bin/brakeman --no-pager
 docker compose run --rm app bin/bundler-audit
 ```
-
-GitHub Actions (`.github/workflows/ci.yml`) runs Brakeman, bundler-audit, RuboCop and RSpec. The Playwright suite is not in CI yet.
 
 ## Configuration
 
