@@ -22,6 +22,17 @@ RSpec.describe People::Update do
     expect(result.code).to eq(:not_found)
   end
 
+  it "accepts a numeric string id, as it arrives from the URL" do
+    expect(service.call(existing.id.to_s, last_name: "King")).to be_success
+  end
+
+  # Ids come straight from the URL; anything but digits can't name a user.
+  [ "abc", "12abc", "0x1A", "-1", "", nil ].each do |raw_id|
+    it "fails with not_found for the malformed id #{raw_id.inspect}" do
+      expect(service.call(raw_id, last_name: "King").code).to eq(:not_found)
+    end
+  end
+
   it "fails with field errors and leaves the user unchanged" do
     result = service.call(existing.id, date_of_birth: "nope")
 

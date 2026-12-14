@@ -9,7 +9,7 @@ module Api
 
       # Throttle password guessing per client IP.
       rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
-        Rails.logger.warn("SessionsController#create rate limited ip=#{request.remote_ip}")
+        log_event(:warn, "rate limited", ip: request.remote_ip)
         render_error(:rate_limited, "Too many login attempts, try again later", status: :too_many_requests)
       }
 
@@ -25,7 +25,7 @@ module Api
           start_new_session_for(account)
           render json: { data: AccountSerializer.call(account) }, status: :created
         else
-          Rails.logger.info("SessionsController#create invalid credentials ip=#{request.remote_ip}")
+          log_event(:info, "invalid credentials", ip: request.remote_ip)
           render_error(:invalid_credentials, "Invalid email or password", status: :unauthorized)
         end
       end

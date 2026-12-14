@@ -5,6 +5,9 @@
 # truth, so deleting it (logout) revokes access immediately.
 module Authentication
   extend ActiveSupport::Concern
+  # Declared, not assumed from the including controller.
+  include ErrorRendering
+  include ActionLogging
 
   COOKIE = :session_id
 

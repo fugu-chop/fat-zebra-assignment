@@ -33,6 +33,15 @@ RSpec.describe "API v1 session (login/logout)", type: :request do
       expect(json["error"]["code"]).to eq("invalid_credentials")
     end
 
+    it "logs the failed attempt with the controller action and client IP" do
+      allow(Rails.logger).to receive(:info)
+
+      post "/api/v1/session", params: { email_address: "ada@example.com", password: "wrong" }, as: :json
+
+      expect(Rails.logger).to have_received(:info)
+        .with("Api::V1::SessionsController#create invalid credentials ip=127.0.0.1")
+    end
+
     it "treats missing credentials as invalid credentials" do
       post "/api/v1/session", params: {}, as: :json
 
@@ -112,6 +121,15 @@ RSpec.describe "API v1 session (login/logout)", type: :request do
 
       expect(response).to have_http_status(:forbidden)
       expect(json["error"]["code"]).to eq("cross_origin_request")
+    end
+
+    it "logs the rejected origin with the controller action it targeted" do
+      allow(Rails.logger).to receive(:warn)
+
+      post "/api/v1/session", params: {}, headers: { "Origin" => "https://evil.example" }, as: :json
+
+      expect(Rails.logger).to have_received(:warn)
+        .with("Api::V1::SessionsController#create cross-origin request rejected origin=https://evil.example path=/api/v1/session")
     end
 
     it "allows a same-origin request" do

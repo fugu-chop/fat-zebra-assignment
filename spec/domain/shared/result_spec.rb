@@ -22,6 +22,20 @@ RSpec.describe Shared::Result do
     end
   end
 
+  describe ".invalid" do
+    it "is a validation_failed failure carrying the field errors as a plain hash" do
+      errors = { name: [ "can't be blank" ] }
+
+      expect(described_class.invalid(errors)).to have_attributes(code: :validation_failed, errors:)
+    end
+  end
+
+  describe ".not_found" do
+    it "is a not_found failure with no field errors" do
+      expect(described_class.not_found).to have_attributes(code: :not_found, errors: {}, value: nil)
+    end
+  end
+
   it "is immutable" do
     expect(described_class.success(1)).to be_frozen
   end

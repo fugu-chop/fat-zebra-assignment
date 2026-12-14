@@ -10,7 +10,7 @@ module People
 
     def call(attrs)
       form = @contract.new(attrs)
-      return Shared::Result.failure(:validation_failed, form.errors.to_hash) unless form.valid?
+      return Shared::Result.invalid(form.errors) unless form.valid?
 
       Shared::Result.success(@repository.create(form.to_h))
     end

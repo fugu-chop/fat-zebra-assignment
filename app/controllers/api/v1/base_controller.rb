@@ -4,6 +4,7 @@ module Api
     class BaseController < ApplicationController
       include ActionController::Cookies
       include ErrorRendering
+      include ActionLogging
       # Reject forged cross-site requests before looking at credentials.
       include CsrfGuard
       include Authentication
@@ -16,15 +17,12 @@ module Api
       private
 
       def render_bad_request(error)
-        Rails.logger.info("#{self.class.name}##{action_name} bad request #{error.class}: #{error.message}")
+        log_event(:info, "bad request #{error.class}: #{error.message}")
         render_error(:bad_request, "Malformed request: #{error.message}", status: :bad_request)
       end
 
       def render_internal_error(error)
-        Rails.logger.error(
-          "#{self.class.name}##{action_name} #{error.class}: #{error.message}\n" \
-          "#{Array(error.backtrace).first(15).join("\n")}"
-        )
+        log_event(:error, "#{error.class}: #{error.message}\n#{Array(error.backtrace).first(15).join("\n")}")
         render_error(:internal_error, "Something went wrong", status: :internal_server_error)
       end
     end

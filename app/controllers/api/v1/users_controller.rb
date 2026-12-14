@@ -3,11 +3,11 @@ module Api
     # Thin HTTP adapter: parse -> authorise -> call a People service -> render.
     # Business rules live in People::* and Access::UserPolicy, not here.
     class UsersController < BaseController
-      # Each Result failure code maps to exactly one HTTP status.
-      FAILURE_STATUS = { validation_failed: :unprocessable_content, not_found: :not_found }.freeze
-      FAILURE_MESSAGE = { validation_failed: "Validation failed", not_found: "User not found" }.freeze
-      # Strict: rejects "12abc" and "0x1A", which Integer()/AR casting would accept.
-      ID_FORMAT = /\A\d+\z/
+      # One entry per Result failure code, so status and message can't drift apart.
+      FAILURES = {
+        validation_failed: [ :unprocessable_content, "Validation failed" ],
+        not_found: [ :not_found, "User not found" ]
+      }.freeze
 
       before_action { authorize!(action_name) }
 
@@ -25,10 +25,7 @@ module Api
       end
 
       def update
-        id = params[:id].to_s.match?(ID_FORMAT) ? params[:id].to_i : nil
-        return render_failure(Shared::Result.failure(:not_found)) unless id
-
-        render_result(People::Update.new(repository:).call(id, user_params))
+        render_result(People::Update.new(repository:).call(params[:id], user_params))
       end
 
       private
@@ -54,8 +51,8 @@ module Api
       end
 
       def render_failure(result)
-        render_error(result.code, FAILURE_MESSAGE.fetch(result.code),
-          status: FAILURE_STATUS.fetch(result.code), details: result.errors)
+        status, message = FAILURES.fetch(result.code)
+        render_error(result.code, message, status:, details: result.errors)
       end
     end
   end
