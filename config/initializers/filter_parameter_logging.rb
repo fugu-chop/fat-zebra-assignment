@@ -5,6 +5,6 @@
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
-  # PII: date of birth is an identity-verification attribute, so keep it out of logs.
-  :date_of_birth
+  # PII: name + date of birth together identify a person, so keep all three out of logs.
+  :first_name, :last_name, :date_of_birth
 ]

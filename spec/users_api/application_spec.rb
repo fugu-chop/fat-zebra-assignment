@@ -18,13 +18,13 @@ RSpec.describe UsersApi::Application do
       {
         "email_address" => "admin@example.com",
         "password" => "secret",
-        "user" => { "first_name" => "Ada", "date_of_birth" => "1815-12-10" }
+        "user" => { "first_name" => "Ada", "last_name" => "Lovelace", "date_of_birth" => "1815-12-10" }
       }
     end
 
-    # Date of birth is PII: it must never reach the request log.
-    it "filters date_of_birth, including when nested under user" do
-      expect(filtered.dig("user", "date_of_birth")).to eq("[FILTERED]")
+    # User fields are PII: they must never reach the request log.
+    it "filters every user PII field, including when nested under user" do
+      expect(filtered["user"].values).to all(eq("[FILTERED]"))
     end
 
     it "still filters credentials" do

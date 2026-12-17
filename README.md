@@ -139,13 +139,14 @@ curl -b jar -X DELETE localhost:3000/api/v1/session
 
 ## Security model
 
-- **Sessions:** login creates a `sessions` row. A signed, `httpOnly`, `SameSite=Strict` cookie holds its id. Sessions expire after 2 hours. Logout deletes the row, so a copied cookie stops working at once.
+- **Sessions:** login creates a `sessions` row. A signed, `httpOnly`, `SameSite=Strict` cookie holds its id. Sessions expire after 2 hours. Logout deletes the row, so a copied cookie stops working at once. In production the cookie is `Secure` and named `__Host-session_id`: the prefix makes browsers refuse a cookie of that name set by a sibling subdomain (cookie tossing). Development and test use plain `session_id`, because browsers reject `__Host-` cookies over http.
 - **Authorisation:** `Access::UserPolicy` is the single source of truth (admin: list/create/update; viewer: list) and fails closed. Permissions are checked before any lookup, so a viewer can't probe which ids exist.
 - **CSRF** (cookie-authenticated API without Rails' authenticity tokens):
   - the `SameSite=Strict` cookie
   - JSON-only request bodies (`415` otherwise)
   - a foreign `Origin` header is rejected with `403`
-- **Login:** rate limited to 10 attempts per 3 minutes per IP. The same `401` is returned for an unknown email or a wrong password. Email and password are filtered from logs.
+- **Login:** rate limited to 10 attempts per 3 minutes per IP. The same `401` is returned for an unknown email or a wrong password.
+- **Logs:** request parameters are filtered before logging. Credentials (email, password) and user PII (`first_name`, `last_name`, `date_of_birth`) appear as `[FILTERED]`.
 - **SPA:** user data is only written with `textContent`, and a Content Security Policy forbids inline script and style.
 - **Errors:** unexpected exceptions return a generic `500`. They are logged with `Controller#action`, error class, message and backtrace.
 
