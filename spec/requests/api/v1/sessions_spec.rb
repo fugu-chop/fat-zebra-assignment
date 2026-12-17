@@ -9,7 +9,7 @@ RSpec.describe "API v1 session (login/logout)", type: :request do
 
       expect(json).to eq("data" => { "id" => account.id, "email_address" => "ada@example.com", "role" => "admin" })
       cookie = response.headers["set-cookie"]
-      expect(cookie).to include("session_id=").and include("httponly").and match(/samesite=strict/i)
+      expect(cookie).to include("#{Authentication::COOKIE}=").and include("httponly").and match(/samesite=strict/i)
     end
 
     it "does not reveal the password digest" do
@@ -85,7 +85,7 @@ RSpec.describe "API v1 session (login/logout)", type: :request do
 
     it "ignores a tampered cookie" do
       sign_in_as(account)
-      cookies[:session_id] = "1--forged"
+      cookies[Authentication::COOKIE] = "1--forged"
 
       get "/api/v1/session"
 
@@ -96,12 +96,12 @@ RSpec.describe "API v1 session (login/logout)", type: :request do
   describe "DELETE /api/v1/session" do
     it "logs out: deletes the session row so the old cookie stops working" do
       sign_in_as(account)
-      old_cookie = cookies[:session_id]
+      old_cookie = cookies[Authentication::COOKIE]
 
       expect { delete "/api/v1/session", as: :json }.to change(Session, :count).by(-1)
       expect(response).to have_http_status(:no_content)
 
-      cookies[:session_id] = old_cookie # replaying a stolen copy of the cookie
+      cookies[Authentication::COOKIE] = old_cookie # replaying a stolen copy of the cookie
       get "/api/v1/session"
       expect(response).to have_http_status(:unauthorized)
     end

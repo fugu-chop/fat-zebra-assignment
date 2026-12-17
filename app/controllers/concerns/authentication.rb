@@ -9,7 +9,12 @@ module Authentication
   include ErrorRendering
   include ActionLogging
 
-  COOKIE = :session_id
+  # __Host- stops a sibling subdomain planting its own session cookie
+  # (cookie tossing). Browsers only accept it with Secure, so it's tied to SECURE.
+  def self.cookie_name(secure:) = secure ? "__Host-session_id" : "session_id"
+
+  SECURE = Rails.env.production?
+  COOKIE = cookie_name(secure: SECURE)
 
   included do
     before_action :require_authentication
@@ -47,7 +52,8 @@ module Authentication
       expires: session.expires_at,
       httponly: true,             # unreadable from JS, so XSS can't steal it
       same_site: :strict,         # never sent on cross-site requests (first CSRF layer)
-      secure: Rails.env.production?
+      secure: SECURE              # required by the __Host- prefix
+      # __Host- also requires Path=/ (Rails' default) and no Domain: don't add one.
     }
     session
   end
