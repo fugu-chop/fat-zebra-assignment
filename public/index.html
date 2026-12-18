@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Defence against XSS: only our own script and styles may run (no inline code). -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <title>Users</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Users</h1>
+    <div id="whoami" class="whoami" hidden>
+      <span id="whoami-text"></span>
+      <button id="logout" type="button" class="secondary">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="banner" class="banner" role="alert" hidden></p>
+
+    <!-- Shown until /api/v1/session identifies -->
+    <section id="loading-view"><p class="muted">Loading…</p></section>
+
+    <section id="login-view" class="card narrow" hidden>
+      <h2>Log in</h2>
+      <form id="login-form" novalidate>
+        <label>Email <input name="email_address" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section id="users-view" hidden>
+      <section id="create-card" class="card" hidden>
+        <h2>Add user</h2>
+        <form id="create-form" class="inline-form" novalidate>
+          <label>First name <input name="first_name" maxlength="100" required></label>
+          <label>Last name <input name="last_name" maxlength="100" required></label>
+          <label>Date of birth <input name="date_of_birth" type="date" required></label>
+          <button type="submit">Add</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">First name</th>
+              <th scope="col">Last name</th>
+              <th scope="col">Date of birth</th>
+              <th scope="col" id="actions-header" hidden><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+        <p id="empty" class="muted" hidden>No users yet.</p>
+
+        <nav class="pager" aria-label="Pagination">
+          <button id="prev" type="button" class="secondary">Previous</button>
+          <span id="page-info" aria-live="polite"></span>
+          <button id="next" type="button" class="secondary">Next</button>
+        </nav>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

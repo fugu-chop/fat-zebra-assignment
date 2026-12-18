@@ -1,0 +1,27 @@
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+# Overwrite or add rules to create your own house style
+#
+# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
+# Layout/SpaceInsideArrayLiteralBrackets:
+#   Enabled: false
+
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  NewCops: enable
+  Exclude:
+    - "bin/**/*"
+    - "db/schema.rb"
+    - "vendor/**/*"
+
+# One behaviour often needs its result *and* its side effect asserted
+# (e.g. failure returned + nothing persisted). Splitting those hides intent.
+RSpec/MultipleExpectations:
+  Max: 5
+
+# Request specs need setup + act + several asserts; 5 lines forces noise helpers.
+RSpec/ExampleLength:
+  Max: 10

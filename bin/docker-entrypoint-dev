@@ -1,0 +1,11 @@
+#!/bin/bash -e
+
+# Only prepare/seed when booting the server, so `docker compose run app rspec`
+# doesn't touch the development database.
+if [ "${@: -4:1}" == "./bin/rails" ] && [ "${@: -3:1}" == "server" ]; then
+  rm -f tmp/pids/server.pid  # stale pid from an unclean stop blocks boot
+  ./bin/rails db:prepare
+  ./bin/rails db:seed
+fi
+
+exec "${@}"

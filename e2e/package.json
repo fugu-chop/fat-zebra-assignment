@@ -1,0 +1,12 @@
+{
+  "name": "users-api-e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests for the Users SPA",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
